@@ -32,7 +32,6 @@ export default function DashboardPage() {
       `)
       .eq("cus_phone", phone)
       .order("claimed_date", { ascending: false });
-      
 
     if (error) {
       setError(error.message);
@@ -49,102 +48,137 @@ export default function DashboardPage() {
   );
 
   return (
-    <main className="min-h-screen p-8 bg-green-50">
-      <div className="max-w-4xl mx-auto">
-        <nav className="mb-6 flex gap-4">
-          <a href="/" className="text-green-700 underline">Home</a>
-          <a href="/claim" className="text-green-700 underline">Claim</a>
-        </nav>
+    <main className="min-h-screen bg-[#F3F8EF] text-gray-900">
+      <nav className="w-full px-8 py-6 flex items-center justify-between">
+        <a href="/" className="text-2xl font-bold text-emerald-800">
+          GreenCart
+        </a>
 
-        <h1 className="text-3xl font-bold text-green-700 mb-6">
-          My Carbon Dashboard
-        </h1>
+        <div className="flex gap-3">
+          <a
+            href="/"
+            className="px-5 py-2 rounded-full bg-white text-emerald-700 font-semibold shadow-sm"
+          >
+            Home
+          </a>
+          <a
+            href="/claim"
+            className="px-5 py-2 rounded-full bg-emerald-700 text-white font-semibold shadow-sm"
+          >
+            Claim
+          </a>
+        </div>
+      </nav>
 
-        <div className="bg-white p-6 rounded-xl shadow mb-8">
-          <label className="block mb-2 font-medium text-gray-700">
-            Phone Number
-          </label>
+      <section className="px-8 py-12">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-10">
+            <div className="inline-block mb-5 px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
+              Personal Carbon Impact
+            </div>
 
-          <div className="flex gap-3">
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Enter your phone number"
-              className="flex-1 border rounded-lg p-3 text-gray-700"
-            />
+            <h1 className="text-5xl font-bold text-emerald-950 mb-4">
+              View your claim history.
+            </h1>
 
-            <button
-              onClick={handleSearch}
-              className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 rounded-lg"
-            >
-              View
-            </button>
+            <p className="text-lg text-gray-600 max-w-2xl">
+              Enter the phone number used during your purchase to view your
+              verified carbon impact claims.
+            </p>
           </div>
 
-          {error && (
-            <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-lg">
-              {error}
+          <div className="bg-white p-7 rounded-[2rem] shadow-xl border border-emerald-100 mb-8">
+            <label className="block mb-2 font-semibold text-gray-700">
+              Phone Number
+            </label>
+
+            <div className="flex flex-col md:flex-row gap-3">
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. 0812345678"
+                className="flex-1 border border-emerald-100 rounded-2xl p-4 text-gray-700 bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+
+              <button
+                onClick={handleSearch}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-8 rounded-2xl"
+              >
+                View Impact
+              </button>
             </div>
+
+            {error && (
+              <div className="mt-5 p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {searched && !error && (
+            <>
+              <div className="grid md:grid-cols-2 gap-5 mb-8">
+                <div className="bg-white p-7 rounded-[2rem] shadow border border-emerald-100">
+                  <p className="text-gray-500 mb-2">Total Claims</p>
+                  <p className="text-4xl font-bold text-emerald-950">
+                    {claims.length}
+                  </p>
+                </div>
+
+                <div className="bg-emerald-700 p-7 rounded-[2rem] shadow text-white">
+                  <p className="text-emerald-100 mb-2">Total Carbon Impact</p>
+                  <p className="text-4xl font-bold">
+                    {totalCarbon.toFixed(2)} kgCO₂e
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-[2rem] shadow-xl border border-emerald-100 overflow-hidden">
+                <div className="p-6 border-b border-emerald-100">
+                  <h2 className="text-2xl font-bold text-emerald-800">
+                    Claim History
+                  </h2>
+                </div>
+
+                <table className="w-full text-left">
+                  <thead className="bg-emerald-50 text-emerald-800">
+                    <tr>
+                      <th className="p-4">Receipt Code</th>
+                      <th className="p-4">Carbon Impact</th>
+                      <th className="p-4">Claimed Date</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {claims.map((claim) => (
+                      <tr key={claim.id} className="border-t border-emerald-50">
+                        <td className="p-4 text-gray-700 font-semibold">
+                          {claim.receipts?.code}
+                        </td>
+                        <td className="p-4 text-emerald-700 font-bold">
+                          {Number(claim.total_co2).toFixed(2)} kgCO₂e
+                        </td>
+                        <td className="p-4 text-gray-600">
+                          {new Date(claim.claimed_date).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+
+                    {claims.length === 0 && (
+                      <tr>
+                        <td colSpan="3" className="p-8 text-gray-500 text-center">
+                          No claim history found for this phone number.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
-
-        {searched && !error && (
-          <>
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="bg-white p-6 rounded-xl shadow">
-                <p className="text-gray-500">Total Claims</p>
-                <p className="text-3xl font-bold text-gray-800">
-                  {claims.length}
-                </p>
-              </div>
-
-              <div className="bg-white p-6 rounded-xl shadow">
-                <p className="text-gray-500">Total Carbon Impact</p>
-                <p className="text-3xl font-bold text-green-700">
-                  {totalCarbon.toFixed(2)} kgCO₂e
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl shadow overflow-hidden">
-              <table className="w-full text-left">
-                <thead className="bg-green-600 text-white">
-                  <tr>
-                    <th className="p-3">Receipt Code</th>
-                    <th className="p-3">Carbon Impact</th>
-                    <th className="p-3">Claimed Date</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {claims.map((claim) => (
-                    <tr key={claim.id} className="border-b">
-                      <td className="p-3 text-gray-700">
-                        {claim.receipts?.code}
-                      </td>
-                      <td className="p-3 text-green-700 font-semibold">
-                        {Number(claim.total_co2).toFixed(2)} kgCO₂e
-                      </td>
-                      <td className="p-3 text-gray-700">
-                        {new Date(claim.claimed_date).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-
-                  {claims.length === 0 && (
-                    <tr>
-                      <td colSpan="3" className="p-4 text-gray-500 text-center">
-                        No claim history found for this phone number.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
+      </section>
     </main>
   );
 }
